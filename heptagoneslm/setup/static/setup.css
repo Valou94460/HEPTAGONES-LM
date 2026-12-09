@@ -247,3 +247,23 @@ h3.sub { font-size: 13.5px; margin: 6px 0 4px; }
 .rtable th { background: color-mix(in srgb, var(--text-2) 8%, var(--surface)); font-weight: 600; }
 .rtable td.same { color: var(--good-text, var(--good)); }
 .rtable td.diff { color: var(--critical); font-weight: 600; }
+
+/* Charte HEPTAGONES (alignement sur Heptagones One) */
+.setup-side { background: var(--side-bg); border-right-color: var(--side-border); color: var(--side-text); }
+.setup-side .muted, .setup-side .side-foot { color: var(--side-muted); }
+.setup-side .side-foot { border-top-color: var(--side-border); }
+.setup-side .brand .brand-name { color: #fff; }
+.setup-side .subtitle { color: var(--side-text-2); }
+.stepper button { color: var(--side-text-2); }
+.stepper button:not(:disabled):hover { background: var(--side-hover); }
+.stepper .num { background: transparent; border-color: rgba(148, 163, 184, .35); color: var(--side-text-2); font-family: var(--font-mono); }
+.stepper li:not(:last-child)::after { background: var(--side-border); }
+.stepper .done .num { background: var(--ok); border-color: var(--ok); color: var(--navy-950); }
+.stepper .current button { background: var(--side-active); color: #fff; box-shadow: inset 2px 0 0 var(--teal-400); }
+.stepper .current .num { background: var(--teal-400); border-color: var(--teal-400); color: var(--navy-950); }
+body.setup { background-image: radial-gradient(var(--dots) 1px, transparent 1px); background-size: 22px 22px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .18em; }
+.panel { background: var(--card-bg); border-radius: 14px; }
+.sim-banner { background: color-mix(in srgb, var(--sev-medium) 8%, transparent); color: var(--sev-medium); border-color: color-mix(in srgb, var(--sev-medium) 55%, transparent);
+  border-radius: 6px; font-weight: 600; letter-spacing: .04em; font-size: 12.5px; }
+:root[data-theme="light"] .sim-banner { color: #8a5a00; }

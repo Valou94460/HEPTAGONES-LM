@@ -1,56 +1,97 @@
-/* HeptagonesLM — interface. Couleurs définies par rôle, thèmes clair / sombre. */
+/* HeptagonesLM — interface. Charte commune des applications HEPTAGONES (Heptagones One) :
+   navy / graphite / blanc / gris clair / turquoise. Thème sombre par défaut, thème clair au choix. */
 :root {
-  color-scheme: light;
-  --page: #f4f5f3;
-  --surface: #fcfcfb;
-  --surface-2: #f1f1ee;
-  --surface-3: #e9e9e4;
-  --sidebar: #fcfcfb;
-  --text: #0b0b0b;
-  --text-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.09);
-  --accent: #2a78d6;
-  --accent-soft: rgba(42, 120, 214, 0.10);
-  --accent-ink: #ffffff;
-  --good: #0ca30c;
-  --good-text: #006300;
-  --warning: #fab219;
-  --serious: #ec835a;
-  --critical: #d03b3b;
-  --info: #2a78d6;
-  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
-  --series-5: #e87ba4; --series-6: #008300; --series-7: #4a3aa7; --series-8: #e34948;
-  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5;
-  --seq-5: #2a78d6; --seq-6: #256abf; --seq-7: #1c5cab; --seq-8: #104281; --seq-9: #0d366b;
-  --empty: #f0efec;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
-  --radius: 14px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --surface-3: #2c2c2a; --sidebar: #141413;
-    --text: #ffffff; --text-2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.09);
-    --accent: #3987e5; --accent-soft: rgba(57, 135, 229, 0.16); --good-text: #0ca30c; --info: #3987e5;
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
-    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
-    --empty: #2c2c2a; --shadow: none; --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --surface-3: #2c2c2a; --sidebar: #141413;
-  --text: #ffffff; --text-2: #c3c2b7; --muted: #898781;
-  --grid: #2c2c2a; --axis: #383835; --border: rgba(255, 255, 255, 0.09);
-  --accent: #3987e5; --accent-soft: rgba(57, 135, 229, 0.16); --good-text: #0ca30c; --info: #3987e5;
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
-  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
-  --empty: #2c2c2a; --shadow: none; --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  /* Palette de la charte */
+  --navy-950: #050b18; --navy-900: #0a1428; --navy-850: #0e1a33; --navy-800: #12213f; --navy-700: #1a2d52; --navy-600: #253c69;
+  --graphite-900: #1c1f24; --graphite-700: #3a3f47; --graphite-500: #6b7280; --graphite-400: #8b93a1; --graphite-300: #b4bac5;
+  --mist-100: #eef1f5; --mist-50: #f6f8fa;
+  --teal-300: #5eead4; --teal-400: #2dd4bf; --teal-500: #14b8a6; --teal-600: #0d9488; --teal-700: #0f766e;
+  --sev-critical: #e5484d; --sev-high: #f76b15; --sev-medium: #ffb224; --sev-low: #3e9bd6; --ok: #30a46c;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* Rôles — thème sombre (par défaut) */
+  --page: var(--navy-950);
+  --surface: var(--navy-850);
+  --surface-2: var(--navy-800);
+  --surface-3: var(--navy-700);
+  --card-bg: linear-gradient(180deg, rgba(26, 45, 82, .55), rgba(14, 26, 51, .55));
+  --text: #e6e9ef;
+  --text-2: var(--graphite-300);
+  --muted: var(--graphite-400);
+  --grid: rgba(148, 163, 184, .10);
+  --axis: rgba(148, 163, 184, .28);
+  --border: rgba(148, 163, 184, .12);
+  --accent: var(--teal-400);
+  --accent-soft: rgba(45, 212, 191, .12);
+  --accent-ink: var(--navy-950);
+  --good: var(--ok);
+  --good-text: #4cc38a;
+  --warning: var(--sev-medium);
+  --serious: var(--sev-high);
+  --critical: var(--sev-critical);
+  --info: var(--sev-low);
+  --series-1: #2dd4bf; --series-2: #f76b15; --series-3: #3e9bd6; --series-4: #ffb224;
+  --series-5: #a78bfa; --series-6: #30a46c; --series-7: #f472b6; --series-8: #e5484d;
+  --seq-1: #0f2a3d; --seq-2: #0d3a47; --seq-3: #0b4b52; --seq-4: #0a5e5e; --seq-5: #0d7a74;
+  --seq-6: #0f9688; --seq-7: #14b8a6; --seq-8: #2dd4bf; --seq-9: #5eead4;
+  --empty: rgba(148, 163, 184, .07);
+  --dots: rgba(45, 212, 191, .06);
+  --shadow: none;
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, .55);
+  --radius: 14px;
+  /* Barre latérale navy, identique dans les deux thèmes (signature des applications HEPTAGONES) */
+  --side-bg: var(--navy-900);
+  --sidebar: var(--side-bg);
+  --side-border: rgba(148, 163, 184, .10);
+  --side-text: #e6e9ef;
+  --side-text-2: var(--graphite-300);
+  --side-muted: var(--graphite-500);
+  --side-hover: rgba(148, 163, 184, .08);
+  --side-active: var(--navy-800);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: var(--mist-50);
+  --surface: #ffffff;
+  --surface-2: var(--mist-100);
+  --surface-3: #e2e7ee;
+  --card-bg: #ffffff;
+  --text: var(--navy-900);
+  --text-2: var(--graphite-700);
+  --muted: var(--graphite-500);
+  --grid: #e3e8ef;
+  --axis: #c5ccd6;
+  --border: rgba(10, 20, 40, .10);
+  --accent: var(--teal-700);
+  --accent-soft: rgba(13, 148, 136, .10);
+  --accent-ink: #ffffff;
+  --good-text: #1e7a4c;
+  --series-1: #0d9488; --series-2: #e8590c; --series-3: #2f7fc1; --series-4: #e09b00;
+  --series-5: #7c5cd6; --series-6: #2b9a5e; --series-7: #d6408f; --series-8: #d93c41;
+  --seq-1: #ddf6f2; --seq-2: #b8ece4; --seq-3: #8fdfd3; --seq-4: #5ecdbf; --seq-5: #2db8a8;
+  --seq-6: #14a093; --seq-7: #0d857b; --seq-8: #0f6b64; --seq-9: #0b4f4b;
+  --empty: #eef1f5;
+  --dots: rgba(13, 148, 136, .07);
+  --shadow: 0 1px 2px rgba(10, 20, 40, .04), 0 1px 3px rgba(10, 20, 40, .06);
+  --shadow-lg: 0 14px 36px rgba(10, 20, 40, .16);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    color-scheme: light;
+    --page: var(--mist-50); --surface: #ffffff; --surface-2: var(--mist-100); --surface-3: #e2e7ee; --card-bg: #ffffff;
+    --text: var(--navy-900); --text-2: var(--graphite-700); --muted: var(--graphite-500);
+    --grid: #e3e8ef; --axis: #c5ccd6; --border: rgba(10, 20, 40, .10);
+    --accent: var(--teal-700); --accent-soft: rgba(13, 148, 136, .10); --accent-ink: #ffffff; --good-text: #1e7a4c;
+    --series-1: #0d9488; --series-2: #e8590c; --series-3: #2f7fc1; --series-4: #e09b00;
+    --series-5: #7c5cd6; --series-6: #2b9a5e; --series-7: #d6408f; --series-8: #d93c41;
+    --seq-1: #ddf6f2; --seq-2: #b8ece4; --seq-3: #8fdfd3; --seq-4: #5ecdbf; --seq-5: #2db8a8;
+    --seq-6: #14a093; --seq-7: #0d857b; --seq-8: #0f6b64; --seq-9: #0b4f4b;
+    --empty: #eef1f5; --dots: rgba(13, 148, 136, .07);
+    --shadow: 0 1px 2px rgba(10, 20, 40, .04), 0 1px 3px rgba(10, 20, 40, .06);
+    --shadow-lg: 0 14px 36px rgba(10, 20, 40, .16);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +99,7 @@ html, body { margin: 0; }
 body {
   background: var(--page);
   color: var(--text);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 14px/1.45 var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
@@ -454,3 +495,84 @@ td.empty { padding: 18px 16px; line-height: 1.5; }
 .check-item small { grid-column: 2; color: var(--text-2); }
 .check-progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
 .check-progress i { display: block; height: 100%; background: var(--good); }
+
+/* ======================================================================
+   Charte HEPTAGONES (alignement sur Heptagones One)
+   ====================================================================== */
+body { font-family: var(--font-sans); }
+h1 { font-size: 24px; font-weight: 650; letter-spacing: -0.015em; }
+
+/* Barre latérale navy */
+.sidebar { background: var(--side-bg); border-right-color: var(--side-border); color: var(--side-text); padding: 20px 12px 16px; }
+.brand { gap: 12px; padding: 2px 8px 20px; }
+.logo { width: 34px; height: 34px; filter: drop-shadow(0 0 10px rgba(45, 212, 191, .25)); }
+.brand .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--text); line-height: 1.1; }
+.sidebar .brand .brand-name { color: #fff; }
+.brand .brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: .38em; text-transform: uppercase; color: var(--accent); margin-top: 3px; }
+.sidebar .brand .brand-sub { color: var(--teal-400); }
+.brand .subtitle { margin-top: 6px; }
+.nav-section { margin: 14px 0 4px; padding: 0 10px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--side-muted); }
+.nav-item { color: var(--side-text-2); border-radius: 8px; padding: 7px 10px; align-items: center; }
+.nav-item svg { margin-top: 0; color: var(--side-muted); }
+.nav-item:hover { background: var(--side-hover); color: var(--side-text); }
+.nav-item:hover svg { color: var(--side-text-2); }
+.nav-label { color: var(--side-text); font-weight: 500; font-size: 13.5px; }
+.nav-text small { color: var(--side-muted); font-size: 11.5px; }
+.nav-num { margin-left: auto; padding-left: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--side-muted); align-self: center; }
+.nav-item[aria-current="page"] { background: var(--side-active); color: #fff; font-weight: 500; box-shadow: inset 2px 0 0 var(--teal-400); }
+.nav-item[aria-current="page"] .nav-label { color: #fff; }
+.nav-item[aria-current="page"] svg, .nav-item[aria-current="page"] .nav-num { color: var(--teal-400); }
+.nav-sep { background: var(--side-border); }
+.sidebar-foot { border-top-color: var(--side-border); color: var(--side-muted); }
+.sidebar-foot .muted { color: var(--side-muted); }
+.sidebar .link-btn { color: var(--teal-400); }
+.theme-switch { background: rgba(148, 163, 184, .10); }
+.theme-switch button { color: var(--side-text-2); }
+.theme-switch button[aria-pressed="true"] { background: var(--navy-700); color: #fff; box-shadow: none; }
+
+/* Contenu : fond navy à trame de points turquoise */
+.content { background-image: radial-gradient(var(--dots) 1px, transparent 1px); background-size: 22px 22px; }
+.topbar { padding: 22px 28px 8px; align-items: flex-start; }
+.kicker { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; font-family: var(--font-mono); }
+.tagline { font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); white-space: nowrap; padding-top: 4px; }
+
+/* Cartes */
+.card, .kpi, .kpi-card, .todo-card, .alerts-ok, .alert { background: var(--card-bg); border-color: var(--border); }
+.card, .kpi, .kpi-card, .todo-card { border-radius: 14px; }
+.card-head h2 { font-size: 14.5px; font-weight: 600; }
+.kpi .label, .kpi-card .label, .live-card .top small, .check-progress + .check-list small { letter-spacing: .02em; }
+.kpi .label, .kpi-card .label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kpi .value, .kpi-card .value, .live-card .count, .donut .center b, .live-stats b { font-family: var(--font-mono); font-weight: 600; letter-spacing: -0.01em; }
+.kpi-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.todo-pill, .badge, .tag { letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+.todo-pill { border: 1px solid color-mix(in srgb, var(--sev) 45%, transparent); background: color-mix(in srgb, var(--sev) 14%, transparent); color: var(--sev); }
+.alert .sev-label { letter-spacing: .12em; color: var(--muted); }
+.alert .sev-icon { color: var(--navy-950); }
+
+/* Boutons, champs, filtres */
+.btn, select, input[type="date"], input[type="search"], input[type="text"], input[type="password"], .ms-button { border-radius: 8px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.segmented { background: transparent; border-radius: 0; padding: 0; gap: 0; border-bottom: 1px solid var(--border); }
+.segmented button { border-radius: 0; padding: 6px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.segmented button[aria-pressed="true"] { background: transparent; box-shadow: none; color: var(--text); border-bottom-color: var(--accent); }
+.tabs button[aria-selected="true"] { border-bottom-width: 2px; }
+
+/* Tableaux */
+th { background: var(--surface-2); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+th, td { border-bottom-color: var(--grid); }
+td.num { font-family: var(--font-mono); font-size: 12.5px; }
+
+/* Bandeau de démonstration : pastille ambre, comme dans Heptagones One */
+.demo-banner, :root[data-theme] .demo-banner { background: color-mix(in srgb, var(--sev-medium) 8%, transparent); color: var(--sev-medium);
+  border: 1px solid color-mix(in srgb, var(--sev-medium) 55%, transparent); border-radius: 6px; margin: 14px 28px 0; padding: 6px 12px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .06em; }
+.demo-banner b { text-transform: uppercase; letter-spacing: .1em; }
+.demo-banner code { background: rgba(255, 178, 36, .12); color: inherit; }
+:root[data-theme="light"] .demo-banner { color: #8a5a00; }
+
+/* Barres de défilement fines */
+* { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, .28) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .25); border-radius: 8px; }
+@media (max-width: 1100px) { .tagline { display: none; } }
+@media (max-width: 720px) { .topbar { flex-wrap: wrap; } .top-actions { flex-wrap: wrap; } .demo-banner { margin-left: 16px; margin-right: 16px; } }

@@ -23,6 +23,8 @@
     { id: "data", label: "Données", desc: "Sessions et état des collectes", icon: "collections", types: ["sessions", "collections"] },
   ];
   const ADMIN_GROUP = { id: "admin", label: "Administration", desc: "Serveurs, imports, coûts, rapports", icon: "admin", types: ["admin"] };
+  // Rubriques de la barre latérale (titres de section, comme dans les autres applications HEPTAGONES)
+  const NAV_SECTION = { dashboard: "Pilotage", analysis: "Analyse et décision", data: "Plateforme" };
   const groupOf = type => GROUPS.concat([ADMIN_GROUP]).find(g => g.types.includes(type)) || GROUPS[2];
   const lastTab = {};      // dernier onglet ouvert de chaque entrée de menu
   const ICONS = {
@@ -291,9 +293,9 @@
 
   /* -- Thème ------------------------------------------------------------------ */
   function setTheme(choice, save = true) {
-    if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
-    else delete document.documentElement.dataset.theme;
-    document.querySelectorAll("[data-theme-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === (choice || "auto"))));
+    if (choice !== "light" && choice !== "auto") choice = "dark";      // sombre par défaut (charte HEPTAGONES)
+    document.documentElement.dataset.theme = choice;
+    document.querySelectorAll("[data-theme-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice)));
     if (save) { try { localStorage.setItem("heptagoneslm_theme", choice); } catch (e) { /* stockage indisponible */ } }
   }
 
@@ -385,8 +387,8 @@
 
   /* -- Initialisation ------------------------------------------------------------ */
   async function init() {
-    let theme = "auto";
-    try { theme = localStorage.getItem("heptagoneslm_theme") || "auto"; } catch (e) { /* stockage indisponible */ }
+    let theme = "dark";
+    try { theme = localStorage.getItem("heptagoneslm_theme") || "dark"; } catch (e) { /* stockage indisponible */ }
     setTheme(theme, false);
     document.querySelectorAll("[data-theme-choice]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeChoice)));
     $("menu").addEventListener("click", ev => {
@@ -520,9 +522,9 @@
   }
   function renderNav() {
     const nav = $("nav");
-    nav.innerHTML = visibleGroups().map(g =>
-      (g.id === "admin" ? '<div class="nav-sep"></div>' : "") +
-      `<button type="button" class="nav-item" data-group="${esc(g.id)}" data-type="${esc(g.types[0])}">${icon(g.icon)}<span class="nav-text"><span class="nav-label">${esc(g.label)}</span><small>${esc(g.desc)}</small></span></button>`
+    nav.innerHTML = visibleGroups().map((g, i) =>
+      (NAV_SECTION[g.id] ? `<div class="nav-section">${esc(NAV_SECTION[g.id])}</div>` : "") +
+      `<button type="button" class="nav-item" data-group="${esc(g.id)}" data-type="${esc(g.types[0])}">${icon(g.icon)}<span class="nav-text"><span class="nav-label">${esc(g.label)}</span><small>${esc(g.desc)}</small></span><span class="nav-num">${String(i + 1).padStart(2, "0")}</span></button>`
     ).join("");
     nav.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => {
       closeMenu();
@@ -582,6 +584,8 @@
     document.querySelector(".filterbar").hidden = state.type === "admin";   // pas de filtres sur l'administration
     const single = grp.types.length < 2;
     $("page-title").textContent = single ? ((meta && meta.reports[state.type]) || grp.label) : grp.label;
+    const num = visibleGroups().findIndex(g => g.id === grp.id) + 1;
+    $("page-kicker").textContent = `${String(num || 1).padStart(2, "0")} · ${grp.label}`;
     document.title = `${meta && meta.demo ? "[Démonstration] " : ""}${(meta && meta.reports[state.type]) || grp.label} — HeptagonesLM`;
     document.querySelectorAll("[data-opt]").forEach(b => b.setAttribute("aria-pressed", String(state[b.dataset.opt] === b.dataset.value)));
     const dim = $("dimension");
