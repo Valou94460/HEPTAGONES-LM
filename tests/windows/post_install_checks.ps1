@@ -5,8 +5,7 @@
 #   PUBLIC_HOST, TEST_USER / TEST_PASSWORD (membre du groupe autorisé),
 #   OUTSIDER_USER / OUTSIDER_PASSWORD (compte authentifié hors du groupe).
 $ErrorActionPreference = "Stop"
-# curl de Windows (SSPI : NTLM et Kerberos) : celui placé en tête du PATH par l'image de la CI ne gère pas NTLM
-$curl = "$env:SystemRoot\System32\curl.exe"
+. "$PSScriptRoot\ntlm_http.ps1"            # Invoke-Ntlm : requêtes authentifiées par NTLM (client .NET)
 function Get-Setting([string]$name, [string]$default) { $v = [Environment]::GetEnvironmentVariable($name); if ($v) { $v } else { $default } }
 $hostName = Get-Setting PUBLIC_HOST "heptagoneslm.ci.local"
 $user = Get-Setting TEST_USER "ci_lecteur"
@@ -17,38 +16,37 @@ Get-ScheduledTask -TaskPath "\HeptagonesLM\" | Format-Table TaskName, State, @{n
 & "$env:windir\system32\inetsrv\appcmd.exe" list site
 # Authentification unique : IIS (Windows) -> module HeptagonesLMUserHeader -> HeptagonesLM (en-tête X-Remote-User)
 $url = "https://$hostName/api/me"
-function Get-Me([string[]]$extra) {
-  $code = & $curl -sk --ntlm -u $cred @extra -o me.json -w "%{http_code}" $url
+function Get-Me([hashtable]$extra = @{}) {
+  $code = Invoke-Ntlm -Url $url -Credential $cred -Headers $extra -OutFile me.json
   $body = Get-Content me.json -Raw
   Write-Host "[$code] $body"
   if ($code -ne "200") { throw "GET /api/me via IIS : $code" }
   return $body | ConvertFrom-Json
 }
-$me = Get-Me @()
+$me = Get-Me
 if ($me.auth -ne "header" -or $me.user -ne $short) { throw "Authentification unique non transmise" }
 # En-tête forgé par le client : ignoré (remplacé par l'utilisateur authentifié)
-$me = Get-Me @("-H", "X-Remote-User: administrateur")
+$me = Get-Me @{ "X-Remote-User" = "administrateur" }
 if ($me.user -ne $short) { throw "en-tête X-Remote-User du client accepté" }
 # Groupes Windows transmis par le module (rôles) ; groupes forgés par le client ignorés
-$base = (Get-Me @()).groups
+$base = (Get-Me).groups
 if ($base -lt 1) { throw "groupes Windows non transmis (X-Remote-Groups)" }
 $forged = (1..40 | ForEach-Object { "G$_" }) -join ";"
-$me = Get-Me @("-H", "X-Remote-Groups: $forged")
+$me = Get-Me @{ "X-Remote-Groups" = $forged }
 if ($me.groups -ne $base) { throw "en-tête X-Remote-Groups du client accepté ($($me.groups) au lieu de $base)" }
 # Test d'accès depuis un poste (/acces) : méthode transmise par le module, résultat enregistré
-$code = & $curl -sk --ntlm -u $cred -o acces.html -w "%{http_code}" https://$hostName/acces
+$code = Invoke-Ntlm -Url https://$hostName/acces -Credential $cred -OutFile acces.html
 if ($code -ne "200") { throw "page /acces : $code" }
-$code = & $curl -sk --ntlm -u $cred -o test.json -w "%{http_code}" https://$hostName/api/access-test
+$code = Invoke-Ntlm -Url https://$hostName/api/access-test -Credential $cred -OutFile test.json
 Write-Host "[$code] $(Get-Content test.json -Raw)"
 $t = Get-Content test.json -Raw | ConvertFrom-Json
 if ($code -ne "200" -or $t.method -ne "NTLM" -or $t.user -ne $short) { throw "test d'accès : méthode ou utilisateur non transmis" }
-Set-Content body.json '{"prompted": false}' -Encoding ascii
-$code = & $curl -sk --ntlm -u $cred -H "Content-Type: application/json" -H "X-HeptagonesLM: 1" `
-  --data-binary "@body.json" -o rec.json -w "%{http_code}" https://$hostName/api/access-test
+$code = Invoke-Ntlm -Url https://$hostName/api/access-test -Credential $cred -Method POST -Body '{"prompted": false}' `
+  -Headers @{ "X-HeptagonesLM" = "1" } -OutFile rec.json
 Write-Host "[$code] $(Get-Content rec.json -Raw)"
 if ($code -ne "200") { throw "enregistrement du test d'accès : $code" }
 # Authentifié mais hors du groupe autorisé : refus par IIS
-$code = & $curl -sk --ntlm -u $outsider -o NUL -w "%{http_code}" $url
+$code = Invoke-Ntlm -Url $url -Credential $outsider
 Write-Host "Hors du groupe : $code"
 if ($code -ne "401") { throw "accès accordé hors du groupe ($code)" }
 # Sans identifiants : refus par IIS

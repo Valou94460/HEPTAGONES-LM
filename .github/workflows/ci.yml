@@ -373,7 +373,8 @@ jobs:
           # La vérification finale reprend le test d'accès enregistré depuis le « poste » ci_lecteur
           if (-not ($lines -match "ci_lecteur.*NTLM.*sans saisie")) { throw "test d'accès absent de la vérification finale" }
           # HeptagonesLM relancé après la mise à jour de l'exécutable, SSO toujours opérationnel
-          $code = & "$env:SystemRoot\System32\curl.exe" -sk --ntlm -u "ci_lecteur:$env:SVC_PWD" -o me.json -w "%{http_code}" https://heptagoneslm.ci.local/api/me
+          . ./tests/windows/ntlm_http.ps1
+          $code = Invoke-Ntlm -Url https://heptagoneslm.ci.local/api/me -Credential "ci_lecteur:$env:SVC_PWD" -OutFile me.json
           Write-Host "[$code] $(Get-Content me.json -Raw)"
           if ($code -ne "200" -or (Get-Content me.json -Raw | ConvertFrom-Json).user -ne "ci_lecteur") { throw "SSO après réinstallation" }
           if (-not (Select-String -Path C:\HeptagonesLM\heptagoneslm.yaml -Pattern "site: Lyon" -Quiet)) { throw "réglage personnalisé (sites) perdu à la réinstallation" }
@@ -396,7 +397,8 @@ jobs:
           Write-Host "Sauvegarde : $($backup.FullName)"
           $version = (Get-Content $answersFile -Raw | ConvertFrom-Json)._version
           if ($version -ne (& C:\HeptagonesLM\HeptagonesLM.exe --version).Split(" ")[-1]) { throw "version non enregistrée : $version" }
-          $code = & "$env:SystemRoot\System32\curl.exe" -sk --ntlm -u "ci_lecteur:$env:SVC_PWD" -o me.json -w "%{http_code}" https://heptagoneslm.ci.local/api/me
+          . ./tests/windows/ntlm_http.ps1
+          $code = Invoke-Ntlm -Url https://heptagoneslm.ci.local/api/me -Credential "ci_lecteur:$env:SVC_PWD" -OutFile me.json
           if ($code -ne "200") { throw "interface après mise à jour : $code" }
           Write-Host "Mise à jour en place : OK (version $version, configuration intacte, interface opérationnelle)"
 
