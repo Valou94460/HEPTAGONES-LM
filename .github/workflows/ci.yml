@@ -132,7 +132,7 @@ jobs:
 
   ui:
     name: Interface web (navigateur)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04            # Playwright ne prend pas encore en charge Chromium sur ubuntu-latest (26.04)
     steps:
       - uses: actions/checkout@v4
 
