@@ -5,12 +5,19 @@ numérotation `AA.N.C` : année, numéro de version dans l'année, correctif (ex
 
 ## [Non publié]
 
+## [26.5.1] — 2026-12-09
+
 ### Interface
 - Charte graphique commune des applications HEPTAGONES (alignée sur Heptagones One) : palette navy,
   graphite et turquoise, thème sombre par défaut (clair et automatique toujours disponibles), barre latérale
   navy avec sections et numéros, surtitre numéroté des pages, chiffres clés en police mono, cartes en dégradé,
   trame de points, logo turquoise ; appliquée à l'interface web, à la connexion, au test d'accès et à
   l'assistant d'installation.
+- E-mails (rapports, alertes) et mises en forme Excel aux couleurs de la charte.
+
+### Documentation
+- Captures d'écran du README et du dossier d'exploitation refaites avec la nouvelle charte ; dossier d'exploitation 1.14
+  aux couleurs HEPTAGONES (page de garde et tableaux navy, titres turquoise).
 
 ## [26.5.0] — 2026-10-06
 
