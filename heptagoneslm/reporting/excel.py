@@ -146,10 +146,10 @@ def _sheet_summary(wb: Workbook, data: ReportData, top_n: int) -> None:
         return
 
     ws.conditional_formatting.add(
-        f"H{top + 1}:H{last}", DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="5B9BD5")
+        f"H{top + 1}:H{last}", DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="14B8A6")
     )
     ws.conditional_formatting.add(
-        f"I{top + 1}:I{last}", DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="ED7D31")
+        f"I{top + 1}:I{last}", DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1, color="F76B15")
     )
 
     n = min(top_n, len(rows))

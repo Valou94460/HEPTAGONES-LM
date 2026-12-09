@@ -44,8 +44,8 @@ MAX_DENIAL_ROWS = 20000
 SEVERITY_ORDER = {"critical": 0, "serious": 1, "warning": 2, "info": 3, "resolved": 4}
 SEVERITY_LABEL = {"critical": "Critique", "serious": "Important", "warning": "À surveiller",
                   "info": "Information", "resolved": "Rétabli"}
-SEVERITY_COLOR = {"critical": "#c62828", "serious": "#d9730d", "warning": "#b8860b",
-                  "info": "#2a78d6", "resolved": "#2e7d32"}
+SEVERITY_COLOR = {"critical": "#d93c41", "serious": "#e8590c", "warning": "#b7791f",     # charte HEPTAGONES
+                  "info": "#2f7fc1", "resolved": "#2b9a5e"}
 
 
 @dataclass
@@ -300,23 +300,23 @@ def _subject(alerts: list[Alert]) -> str:
 def render_html(alerts: list[Alert], now: datetime, link: str | None, repeat_hours: float = 24) -> str:
     e = html.escape
     rows = "".join(
-        f"<tr><td style='padding:8px 10px;border-bottom:1px solid #e1e0d9;white-space:nowrap;vertical-align:top'>"
+        f"<tr><td style='padding:8px 10px;border-bottom:1px solid #e3e8ef;white-space:nowrap;vertical-align:top'>"
         f"<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;"
         f"background:{SEVERITY_COLOR[a.severity]}'>{SEVERITY_LABEL[a.severity]}</span></td>"
-        f"<td style='padding:8px 10px;border-bottom:1px solid #e1e0d9'><b>{e(a.title)}</b>"
-        f"<div style='color:#52514e;font-size:13px;margin-top:2px'>{e(a.detail)}</div></td></tr>"
+        f"<td style='padding:8px 10px;border-bottom:1px solid #e3e8ef'><b>{e(a.title)}</b>"
+        f"<div style='color:#3a3f47;font-size:13px;margin-top:2px'>{e(a.detail)}</div></td></tr>"
         for a in alerts)
-    footer = (f"<a href='{e(link)}' style='color:#2a78d6'>Ouvrir le tableau de bord HeptagonesLM</a><br>"
+    footer = (f"<a href='{e(link)}' style='color:#0f766e'>Ouvrir le tableau de bord HeptagonesLM</a><br>"
               if link else "")
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>HeptagonesLM</title></head>
-<body style="margin:0;padding:24px;background:#f9f9f7;font-family:'Segoe UI',system-ui,sans-serif;color:#0b0b0b;font-size:14px">
-<div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #e1e0d9;border-radius:10px;padding:24px">
-<div style="font-size:12px;color:#2a78d6;font-weight:600;letter-spacing:.04em">HEPTAGONESLM · ALERTES</div>
+<body style="margin:0;padding:24px;background:#f6f8fa;font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#0a1428;font-size:14px">
+<div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #e3e8ef;border-radius:10px;padding:24px">
+<div style="font-size:12px;color:#0f766e;font-weight:600;letter-spacing:.04em">HEPTAGONESLM · ALERTES</div>
 <h2 style="margin:4px 0 14px;font-size:20px">{len(alerts)} alerte(s) le {now:%d/%m/%Y à %H:%M}</h2>
 <table style="border-collapse:collapse;width:100%">{rows}</table>
-<p style="margin:18px 0 0;color:#52514e;font-size:13px">{footer}</p>
-<p style="margin:18px 0 0;color:#898781;font-size:11px">Message automatique HeptagonesLM {e(__version__)} — une alerte
+<p style="margin:18px 0 0;color:#3a3f47;font-size:13px">{footer}</p>
+<p style="margin:18px 0 0;color:#6b7280;font-size:11px">Message automatique HeptagonesLM {e(__version__)} — une alerte
 toujours présente est rappelée au plus toutes les {repeat_hours:g} h (paramètre alerts.repeat_hours).</p>
 </div></body></html>"""
 

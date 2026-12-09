@@ -853,7 +853,7 @@ def export_workbook(results: list[dict]) -> bytes:
         top, last, rows = _fill_sheet(ws, result, f"tVue{i + 1}")
         if (result.get("chart") or {}).get("kind") == "heatmap" and rows:
             ws.conditional_formatting.add(f"B{top + 1}:H{last}", ColorScaleRule(
-                start_type="num", start_value=0, start_color="F8F8F8", end_type="num", end_value=1, end_color="2A78D6"))
+                start_type="num", start_value=0, start_color="F8F8F8", end_type="num", end_value=1, end_color="0D9488"))
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -878,7 +878,7 @@ def export_xlsx(result: dict) -> bytes:
         ws.conditional_formatting.add(
             f"B{top + 1}:H{last}",
             ColorScaleRule(start_type="num", start_value=0, start_color="F8F8F8",
-                           end_type="num", end_value=1, end_color="2A78D6"),
+                           end_type="num", end_value=1, end_color="0D9488"),
         )
     elif chart and chart["kind"] == "line" and chart["series"]:
         cs = wb.create_sheet("Graphique")

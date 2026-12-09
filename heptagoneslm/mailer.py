@@ -152,7 +152,7 @@ def _view_columns(result: dict) -> list[dict]:
 
 def render_views_html(results: list[dict]) -> str:
     e = html.escape
-    cell = "padding:6px 10px;border-bottom:1px solid #e1e0d9;"
+    cell = "padding:6px 10px;border-bottom:1px solid #e3e8ef;"
     num = cell + "text-align:right;white-space:nowrap;"
     out = []
     for r in results:
@@ -164,16 +164,16 @@ def render_views_html(results: list[dict]) -> str:
             "<tr>" + "".join(f"<td style='{num if c['type'] not in ('text',) else cell}'>{e(_value(row.get(c['key']), c['type'], cur))}</td>"
                              for c in cols) + "</tr>"
             for row in r["rows"][:VIEW_ROWS]
-        ) or f"<tr><td colspan='{len(cols)}' style='{cell}color:#898781'>Aucune donnée sur la période.</td></tr>"
-        more = (f"<div style='color:#898781;font-size:12px;margin-top:4px'>{len(r['rows'])} lignes au total : "
+        ) or f"<tr><td colspan='{len(cols)}' style='{cell}color:#6b7280'>Aucune donnée sur la période.</td></tr>"
+        more = (f"<div style='color:#6b7280;font-size:12px;margin-top:4px'>{len(r['rows'])} lignes au total : "
                 "voir le classeur joint ou l'interface.</div>") if len(r["rows"]) > VIEW_ROWS else ""
         notes = "".join(f"<li>{e(n)}</li>" for n in r.get("notes", [])[:3])
         out.append(
             f"<h3 style='font-size:15px;margin:24px 0 4px'>{e(r['title'])}</h3>"
-            + (f"<div style='color:#52514e;font-size:13px;margin-bottom:6px'>{kpis}</div>" if kpis else "")
-            + f"<table style='border-collapse:collapse;width:100%;font-size:13px'><tr style='background:#f3f2ee;color:#52514e;"
+            + (f"<div style='color:#3a3f47;font-size:13px;margin-bottom:6px'>{kpis}</div>" if kpis else "")
+            + f"<table style='border-collapse:collapse;width:100%;font-size:13px'><tr style='background:#eef1f5;color:#3a3f47;"
             f"text-align:left'>{head}</tr>{body}</table>{more}"
-            + (f"<ul style='margin:6px 0 0;padding-left:18px;color:#52514e;font-size:12px'>{notes}</ul>" if notes else ""))
+            + (f"<ul style='margin:6px 0 0;padding-left:18px;color:#3a3f47;font-size:12px'>{notes}</ul>" if notes else ""))
     return "".join(out)
 
 
@@ -196,18 +196,18 @@ def render_html(sub: Subscription, data: ReportData, link: str | None, attached:
     e = html.escape
     label = period_label(data.start, data.end)
     hot, cold = insights(data)
-    cell = "padding:6px 10px;border-bottom:1px solid #e1e0d9;"
+    cell = "padding:6px 10px;border-bottom:1px solid #e3e8ef;"
     num = cell + "text-align:right;white-space:nowrap;"
     rows = "".join(
-        f"<tr><td style='{cell}'>{e(s.label)}</td><td style='{cell}color:#52514e'>{e(s.server)}</td>"
+        f"<tr><td style='{cell}'>{e(s.label)}</td><td style='{cell}color:#3a3f47'>{e(s.server)}</td>"
         f"<td style='{num}'>{s.issued if s.issued is not None else '—'}</td><td style='{num}'>{s.peak_in_use}</td>"
         f"<td style='{num}'>{_pct(s.avg_utilization)}</td><td style='{num}'>{_pct(s.business_utilization)}</td>"
         f"<td style='{num}'>{s.saturated_hours}</td><td style='{num}'>{s.denials}</td></tr>"
         for s in sorted(data.summaries, key=lambda s: (-(s.peak_utilization or 0), -(s.avg_utilization or 0)))
-    ) or f"<tr><td colspan='8' style='{cell}color:#898781'>Aucune donnée sur la période.</td></tr>"
+    ) or f"<tr><td colspan='8' style='{cell}color:#6b7280'>Aucune donnée sur la période.</td></tr>"
     tiles = "".join(
-        f"<td style='padding:10px 14px;border:1px solid #e1e0d9;border-radius:8px;background:#fcfcfb'>"
-        f"<div style='font-size:12px;color:#52514e'>{e(k)}</div><div style='font-size:22px;font-weight:600'>{e(v)}</div></td>"
+        f"<td style='padding:10px 14px;border:1px solid #e3e8ef;border-radius:8px;background:#ffffff'>"
+        f"<div style='font-size:12px;color:#3a3f47'>{e(k)}</div><div style='font-size:22px;font-weight:600'>{e(v)}</div></td>"
         f"<td style='width:8px'></td>"
         for k, v in _kpis(data)
     )
@@ -229,7 +229,7 @@ def render_html(sub: Subscription, data: ReportData, link: str | None, attached:
     if note:
         footer_bits.append(e(note))
     if link:
-        footer_bits.append(f"<a href='{e(link)}' style='color:#2a78d6'>Ouvrir le rapport dans HeptagonesLM</a>")
+        footer_bits.append(f"<a href='{e(link)}' style='color:#0f766e'>Ouvrir le rapport dans HeptagonesLM</a>")
     scope = []
     if sub.servers:
         scope.append("serveurs : " + ", ".join(sub.servers))
@@ -240,23 +240,23 @@ def render_html(sub: Subscription, data: ReportData, link: str | None, attached:
             scope.append(f"{what} : " + ", ".join(values))
     detail = render_views_html(views) if views else f"""<h3 style="font-size:15px;margin:22px 0 6px">Détail par produit</h3>
 <table style="border-collapse:collapse;width:100%;font-size:13px">
-<tr style="background:#f3f2ee;color:#52514e;text-align:left">
+<tr style="background:#eef1f5;color:#3a3f47;text-align:left">
 <th style="{cell}">Produit</th><th style="{cell}">Serveur</th><th style="{num}">Jetons</th><th style="{num}">Pic</th>
 <th style="{num}">Taux moyen</th><th style="{num}">Taux h. ouvrées</th><th style="{num}">H. saturées</th><th style="{num}">Refus</th></tr>
 {rows}
 </table>"""
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>HeptagonesLM</title></head>
-<body style="margin:0;padding:24px;background:#f9f9f7;font-family:'Segoe UI',system-ui,sans-serif;color:#0b0b0b;font-size:14px">
-<div style="max-width:900px;margin:0 auto;background:#ffffff;border:1px solid #e1e0d9;border-radius:10px;padding:24px">
-<div style="font-size:12px;color:#2a78d6;font-weight:600;letter-spacing:.04em">HEPTAGONESLM · {e(sub.name.upper())}</div>
+<body style="margin:0;padding:24px;background:#f6f8fa;font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#0a1428;font-size:14px">
+<div style="max-width:900px;margin:0 auto;background:#ffffff;border:1px solid #e3e8ef;border-radius:10px;padding:24px">
+<div style="font-size:12px;color:#0f766e;font-weight:600;letter-spacing:.04em">HEPTAGONESLM · {e(sub.name.upper())}</div>
 <h2 style="margin:4px 0 2px;font-size:20px">Utilisation des licences — {e(label)}</h2>
-<div style="color:#52514e;font-size:13px">{e(' — '.join(scope) or 'Tous serveurs et produits')}</div>
+<div style="color:#3a3f47;font-size:13px">{e(' — '.join(scope) or 'Tous serveurs et produits')}</div>
 <table role="presentation" style="margin:18px 0;border-collapse:separate"><tr>{tiles}</tr></table>
 {attention}
 {detail}
-<p style="margin:18px 0 0;color:#52514e;font-size:13px">{'<br>'.join(footer_bits)}</p>
-<p style="margin:18px 0 0;color:#898781;font-size:11px">Message automatique HeptagonesLM {e(__version__)} — abonnement « {e(sub.name)} ».</p>
+<p style="margin:18px 0 0;color:#3a3f47;font-size:13px">{'<br>'.join(footer_bits)}</p>
+<p style="margin:18px 0 0;color:#6b7280;font-size:11px">Message automatique HeptagonesLM {e(__version__)} — abonnement « {e(sub.name)} ».</p>
 </div></body></html>"""
 
 
