@@ -84,6 +84,34 @@ class AnswersTest(unittest.TestCase):
         self.assertEqual(set(a.machine_secrets()), {"HEPTAGONESLM_DB_PASSWORD", "HEPTAGONESLM_SMTP_PASSWORD"})
         self.assertEqual(a.to_dict()["db_password"], "********")
 
+    def test_odbc_credentials_cannot_inject_attributes(self):
+        import os
+
+        a = answers(db_auth="sql", db_user="heptagoneslm", db_password="a;Encrypt=no")
+        self.assertEqual(a.validate("database"), [])
+        os.environ[DB_PASSWORD_VAR] = a.db_password
+        try:
+            cs = os.path.expandvars(a.connection_string())
+        finally:
+            del os.environ[DB_PASSWORD_VAR]
+        self.assertIn("PWD={a;Encrypt=no};", cs)               # « ; » contenu dans les accolades
+        self.assertTrue(cs.endswith("Encrypt=yes"))
+        for field, over in (("db_user", {"db_user": "x;Trusted_Connection=yes"}), ("db_password", {"db_password": "a}b"}),
+                            ("db_name", {"db_name": "x];DROP DATABASE y;--"})):
+            errs = answers(**{"db_auth": "sql", "db_user": "u", "db_password": "p", **over}).validate("database")
+            self.assertIn(field, {e["field"] for e in errs})
+
+    def test_probes_refuse_unvalidated_input(self):
+        from heptagoneslm.setup import probes
+
+        s = ready_system()
+        res = probes.test_lmstat(s, r"C:\x\lmutil.exe", "27000@srv & calc")
+        self.assertEqual(res["status"], "error")
+        self.assertIn("port@serveur", res["message"])
+        res = probes.test_database(s, answers(db_name="x]; DROP DATABASE y; --"))
+        self.assertEqual(res["status"], "error")
+        self.assertIn("Nom de base", res["message"])
+
     def test_rlm_server(self):
         rlm = {"name": "FOUNDRY", "port_at_host": "5053@licsrv3", "license_type": "rlm", "collectors": ["lmstat", "log"]}
         a = answers(servers=[*answers().to_dict()["servers"], rlm])

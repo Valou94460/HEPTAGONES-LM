@@ -237,7 +237,8 @@ class Answers:
             return "sqlite:///" + self.path("data", "heptagoneslm.db").replace("\\", "/")
         parts = [f"DRIVER={{{self.db_driver}}}", f"SERVER={self.db_server}", f"DATABASE={self.db_name}"]
         if self.db_auth == "sql":
-            parts += [f"UID={self.db_user}", f"PWD=${{{DB_PASSWORD_VAR}}}"]
+            # Mot de passe entre accolades : un « ; » n'y termine pas l'attribut (syntaxe ODBC).
+            parts += [f"UID={self.db_user}", f"PWD={{${{{DB_PASSWORD_VAR}}}}}"]
         else:
             parts.append("Trusted_Connection=yes")
         parts.append("Encrypt=yes" if self.db_encrypt else "Encrypt=no")
@@ -351,8 +352,12 @@ class Answers:
                 if self.db_auth == "sql":
                     if not self.db_user:
                         err("db_user", "Identifiant SQL requis")
+                    elif re.search(r"[;{}=]", self.db_user):
+                        err("db_user", "Identifiant SQL : caractères ; { } = non admis")
                     if not self.db_password:
                         err("db_password", "Mot de passe SQL requis")
+                    elif "}" in self.db_password:
+                        err("db_password", "Mot de passe SQL : caractère } non admis (chaîne de connexion ODBC)")
         if want("licenses"):
             types = {s.license_type for s in self.servers}
             if (not types or "flexlm" in types) and not self.lmutil_path:

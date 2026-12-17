@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from heptagoneslm.collectors.flexlm.lmstat import parse_lmstat
 from heptagoneslm.collectors.rlm.rlmstat import parse_rlmstat
-from heptagoneslm.setup.answers import Answers
+from heptagoneslm.setup.answers import _PORT_AT_HOST_RE, Answers
 from heptagoneslm.setup.system import SetupError, System
 
 
@@ -44,6 +44,9 @@ def test_database(system: System, a: Answers) -> dict:
     if a.db_mode == "sqlite":
         return _res("ok", "Base SQLite locale : aucun serveur requis",
                     [f"Fichier : {a.path('data', 'heptagoneslm.db')}", "Réservé à l'évaluation ou à un petit parc"])
+    errors = a.validate("database")       # saisie contrôlée avant toute connexion (nom de base, instance…)
+    if errors:
+        return _res("error", errors[0]["message"])
     probe = system.db_probe(a)
     if not probe.get("ok"):
         return _res("error", f"Connexion impossible : {probe.get('error')}",
@@ -70,6 +73,8 @@ def test_lmstat(system: System, lmutil: str, port_at_host: str, license_type: st
     tool, label = ("rlmutil", "rlmstat") if rlm else ("lmutil", "lmstat")
     if not lmutil:
         return _res("error", f"Chemin de {tool}.exe non renseigné")
+    if not _PORT_AT_HOST_RE.match(port_at_host or ""):
+        return _res("error", "Format port@serveur attendu (ex. 27000@licsrv1)")
     r = system.run([lmutil, label, "-a", "-c", port_at_host], timeout=90)
     if r.code in (124, 126, 127):
         return _res("error", r.message, [f"Indiquer le chemin complet de {tool}.exe, ou utiliser « Rechercher l'outil »."])

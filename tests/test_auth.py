@@ -71,7 +71,8 @@ class LdapModeTest(_ServerCase):
     web = {"auth": LDAP_AUTH}
 
     def login(self, username="jdupont", password="Secret-1"):
-        return self.request("POST", "/api/login", {"username": username, "password": password})
+        return self.request("POST", "/api/login", {"username": username, "password": password},
+                            headers={"X-HeptagonesLM": "1"})
 
     def test_protected_without_session(self):
         status, _, body = self.request("GET", "/api/meta")
@@ -99,7 +100,7 @@ class LdapModeTest(_ServerCase):
                                         headers={"Cookie": token})
         self.assertEqual(status, 200)
         self.assertTrue(any("Export summary (csv) par jdupont" in m for m in logs.output))
-        self.request("POST", "/api/logout", headers={"Cookie": token})
+        self.request("POST", "/api/logout", headers={"Cookie": token, "X-HeptagonesLM": "1"})
         self.assertEqual(self.request("GET", "/api/meta", headers={"Cookie": token})[0], 401)
 
     def test_bad_password_and_lockout(self):

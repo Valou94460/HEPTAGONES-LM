@@ -5,6 +5,15 @@ numérotation `AA.N.C` : année, numéro de version dans l'année, correctif (ex
 
 ## [Non publié]
 
+### Sécurité (audit du 17/12/2026, détail dans docs/SECURITE.md)
+- Connexion et déconnexion refusées depuis un autre site (en-tête de l'application exigé).
+- Corps de requête JSON non objet : réponse 400 au lieu d'une erreur interne.
+- Filtres limités à 500 valeurs.
+- Blocage après échecs : seuil par adresse IP quatre fois plus large que par compte (NAT, proxy) et mémoire bornée.
+- Avertissement au démarrage si l'annuaire est en `ldap://` sans STARTTLS.
+- Assistant d'installation : saisie validée avant les tests de connexion ; mot de passe SQL protégé dans la
+  chaîne de connexion ODBC (un « ; » est désormais accepté).
+
 ## [26.5.1] — 2026-12-09
 
 ### Interface

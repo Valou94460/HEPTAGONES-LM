@@ -60,9 +60,11 @@ L'utilisateur peut saisir `jdupont`, `ENTREPRISE\jdupont` ou `jdupont@entreprise
   stocké ni journalisé ; mot de passe vide refusé (pas de bind anonyme).
 - Session : cookie aléatoire `HttpOnly`, `SameSite=Strict`, `Secure`, valable
   `session_hours` ; bouton « Se déconnecter ». Un redémarrage du service déconnecte tout le monde.
-- Après `max_failures` échecs (5 par défaut) pour un même identifiant ou une même
-  adresse IP : blocage de `lockout_minutes` (15 min). À régler en dessous du seuil de
-  verrouillage des comptes AD.
+- Après `max_failures` échecs (5 par défaut) pour un même identifiant, ou quatre fois plus
+  pour une même adresse IP (postes derrière un NAT ou un proxy) : blocage de
+  `lockout_minutes` (15 min). À régler en dessous du seuil de verrouillage des comptes AD.
+- Annuaire en `ldap://` sans `ldap_starttls: true` : avertissement au démarrage (mots de
+  passe en clair sur le réseau) ; préférer `ldaps://`.
 - **Journal d'audit** (`heptagoneslm.log`, logger `heptagoneslm.audit`) : connexions, échecs,
   blocages, déconnexions et **chaque export** (utilisateur, rapport, format, filtres).
 

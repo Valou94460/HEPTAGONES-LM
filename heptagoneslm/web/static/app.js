@@ -424,7 +424,7 @@
         const b = $("logout");
         b.hidden = false;
         b.addEventListener("click", async () => {
-          await fetch("api/logout", { method: "POST", credentials: "same-origin" }).catch(() => null);
+          await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "X-HeptagonesLM": "1" } }).catch(() => null);
           location.replace("login.html");
         });
       }

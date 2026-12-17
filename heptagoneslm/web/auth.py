@@ -130,10 +130,18 @@ class SessionStore:
 
 
 class LoginThrottle:
-    """Blocage temporaire après trop d'échecs (par identifiant et par adresse IP)."""
+    """Blocage temporaire après trop d'échecs (par identifiant et par adresse IP).
 
-    def __init__(self, max_failures: int, lockout_minutes: int):
+    Le seuil par adresse IP est plus large (``ip_factor`` fois celui d'un identifiant) : plusieurs
+    utilisateurs derrière un même NAT ou proxy ne se bloquent pas les uns les autres, tout en
+    limitant l'essai d'un mot de passe sur de nombreux comptes depuis un même poste.
+    """
+
+    MAX_KEYS = 10000      # au-delà, les entrées échues sont purgées (mémoire bornée)
+
+    def __init__(self, max_failures: int, lockout_minutes: int, ip_factor: int = 4):
         self.max_failures = max_failures
+        self.ip_failures = max_failures * max(1, ip_factor)
         self.lockout = lockout_minutes * 60
         self._failures: dict[str, list[float]] = {}
         self._lock = threading.Lock()
@@ -141,16 +149,23 @@ class LoginThrottle:
     def _recent(self, key: str, now: float) -> list[float]:
         return [t for t in self._failures.get(key, []) if now - t < self.lockout]
 
+    def _limit(self, key: str) -> int:
+        return self.ip_failures if key.startswith("ip:") else self.max_failures
+
     def blocked(self, *keys: str) -> bool:
         now = time.time()
         with self._lock:
-            return any(len(self._recent(k, now)) >= self.max_failures for k in keys)
+            return any(len(self._recent(k, now)) >= self._limit(k) for k in keys)
 
     def failure(self, *keys: str) -> None:
         now = time.time()
         with self._lock:
+            if len(self._failures) >= self.MAX_KEYS:
+                for k in [k for k in self._failures if not self._recent(k, now)]:
+                    del self._failures[k]
             for k in keys:
-                self._failures[k] = self._recent(k, now) + [now]
+                # au plus le seuil conservé par clé : liste bornée même sous un flot d'échecs
+                self._failures[k] = (self._recent(k, now) + [now])[-self._limit(k):]
 
     def success(self, *keys: str) -> None:
         with self._lock:
@@ -176,6 +191,11 @@ class LdapAuthenticator:
 
         self.ldap3 = ldap3
         self.cfg = cfg
+        plain = [u for u in cfg.ldap_servers if not u.lower().startswith("ldaps://")]
+        if plain and not cfg.ldap_starttls:
+            log.warning("SÉCURITÉ : annuaire en ldap:// sans STARTTLS (%s) — les mots de passe circulent en "
+                        "clair vers le contrôleur de domaine ; utiliser ldaps:// ou ldap_starttls: true",
+                        ", ".join(plain))
         if not cfg.ldap_validate_cert:
             log.warning("SÉCURITÉ : ldap_validate_cert est désactivé — le certificat des contrôleurs de "
                         "domaine n'est pas vérifié (mots de passe exposés à une interception)")

@@ -250,9 +250,16 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
         if not 0 <= length <= MAX_BODY:
             raise api.ParamError("Taille de requête invalide")
         try:
-            return json.loads(self.rfile.read(length) or b"{}")
+            data = json.loads(self.rfile.read(length) or b"{}")
         except ValueError:
             raise api.ParamError("JSON invalide") from None
+        if not isinstance(data, dict):
+            raise api.ParamError("Objet JSON attendu")
+        return data
+
+    def _same_origin(self) -> bool:
+        """En-tête personnalisé : un autre site ne peut pas l'ajouter sans pré-requête CORS (refusée)."""
+        return self.headers.get("X-HeptagonesLM") == "1"
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
@@ -262,6 +269,8 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
             if path == "/api/login":
                 if self.auth.mode != "ldap":
                     return self._json({"error": "Connexion par formulaire non activée"}, HTTPStatus.NOT_FOUND)
+                if not self._same_origin():      # connexion forcée depuis un autre site (login CSRF)
+                    return self._json({"error": "Requête refusée"}, HTTPStatus.FORBIDDEN)
                 body = self._read_json()
                 try:
                     session = self.auth.login(str(body.get("username", "")), str(body.get("password", "")),
@@ -275,8 +284,7 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
                     "Cache-Control": "no-store",
                 })
             if path == "/api/access-test":
-                # En-tête personnalisé : interdit l'envoi depuis un autre site (pré-requête CORS refusée)
-                if self.headers.get("X-HeptagonesLM") != "1":
+                if not self._same_origin():
                     return self._json({"error": "Requête refusée"}, HTTPStatus.FORBIDDEN)
                 user = self.current_user()
                 if user is None:
@@ -291,7 +299,7 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
                            {True: "oui", False: "non"}.get(entry["prompted"], "?"))
                 return self._json({"ok": True, "entry": entry})
             if path == "/api/prefs":
-                if self.headers.get("X-HeptagonesLM") != "1":
+                if not self._same_origin():
                     return self._json({"error": "Requête refusée"}, HTTPStatus.FORBIDDEN)
                 user = self.current_user()
                 if user is None:
@@ -304,6 +312,8 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
             if path.startswith("/api/admin/"):
                 return self._admin_post(path)
             if path == "/api/logout":
+                if not self._same_origin():      # déconnexion forcée depuis un autre site
+                    return self._json({"error": "Requête refusée"}, HTTPStatus.FORBIDDEN)
                 token = self._token()
                 session = self.auth.sessions.get(token)
                 if session:
@@ -422,8 +432,7 @@ class HeptagonesLMHandler(BaseHTTPRequestHandler):
         return bool(access and access.role in ("admin", "local") and self.config_path and not self.config.web.demo)
 
     def _admin_post(self, path: str) -> None:
-        # En-tête personnalisé : interdit l'envoi depuis un autre site (pré-requête CORS refusée)
-        if self.headers.get("X-HeptagonesLM") != "1":
+        if not self._same_origin():
             return self._json({"error": "Requête refusée"}, HTTPStatus.FORBIDDEN)
         user = self.current_user()
         if user is None:

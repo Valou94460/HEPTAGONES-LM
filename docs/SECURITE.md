@@ -41,9 +41,32 @@ chaque correction est couverte par un test qui rejoue l'attaque
 |---|---|---|
 | M7b | Dépendances Python en `>=` sans empreintes ; actions GitHub référencées par étiquette ; exécutable non signé | Fichier de verrouillage avec empreintes (`pip-compile --generate-hashes`), actions épinglées par SHA, signature de code Authenticode |
 | M8 | Tout utilisateur authentifié voit toutes les données nominatives ; e-mails vers toute adresse | Droits par service ; `allowed_recipient_domains` ; pseudonymisation optionnelle des exports ; validation DPO |
-| L3 | Compteur d'échecs de connexion sans plafond global | Plafond et purge périodique |
 | L6 | En mode `none`, « poste local » = tous les utilisateurs d'un serveur partagé (RDS) | Utiliser `ldap` sur les serveurs multi-utilisateurs |
 | L7 | Serveur HTTP de la bibliothèque standard | Pour une exposition large : IIS en frontal (mode `header`) |
+
+### Audit complémentaire (17/12/2026, version 26.5.1)
+
+Test d'intrusion sur instance locale (comptes lecteur, responsable de service et administrateur,
+annuaire factice), revue du code et des dépendances (`bandit`, `pip-audit` : aucune vulnérabilité
+connue). **Tenus** : accès sans session (401), en-tête `Host` forgé (421), cookie forgé, en-têtes de
+sécurité, paramètres hostiles (400), traversée de chemin (404), injection d'en-têtes dans les exports,
+CSRF sur les actions d'administration et les préférences, **cloisonnement par service** (aucune donnée
+d'un autre service dans les 18 vues et leurs exports CSV / JSON / Excel, demande d'un autre service
+refusée en 403), routes d'administration refusées aux non-administrateurs (403), verrouillage après
+échecs, XSS (valeurs échappées, CSP sans script en ligne), requêtes SQL paramétrées.
+
+| Id | Gravité | Constat | Correction |
+|---|---|---|---|
+| A1 | Faible | Connexion et déconnexion acceptées depuis un formulaire d'un autre site (login CSRF : session de l'attaquant imposée ; déconnexion forcée) (prouvé) | En-tête `X-HeptagonesLM` exigé, comme pour les autres actions |
+| A2 | Faible | Corps JSON non objet (`[1,2]`, `"x"`) : erreur 500 sur `/api/login`, `/api/prefs`, `/api/access-test` (prouvé) | 400 « Objet JSON attendu » |
+| A3 | Faible | Filtres de liste sans limite (5 000 valeurs acceptées) : requêtes SQL démesurées, limite de 2 100 paramètres de SQL Server | 500 valeurs au plus par filtre, sinon 400 |
+| A4 | Faible | Seuil de blocage identique par compte et par adresse IP : 5 erreurs derrière un NAT ou un proxy bloquaient tous les utilisateurs de ce poste (prouvé) ; compteur sans plafond mémoire (ex-L3) | Seuil par IP quatre fois plus large ; mémoire bornée (purge des entrées échues, liste plafonnée par clé) |
+| A5 | Faible | Annuaire en `ldap://` sans STARTTLS accepté sans alerte (mots de passe en clair vers le contrôleur de domaine) | Avertissement au démarrage |
+| A6 | Faible | Assistant d'installation : `port@serveur` et nom de base testés sans validation (argument de `lmutil`, nom inséré dans une requête de contrôle) ; mot de passe SQL contenant `;` ajoutant des attributs à la chaîne ODBC | Saisie validée avant les tests ; mot de passe entre accolades (`PWD={…}`), `}` refusé ; `; { } =` refusés dans l'identifiant SQL |
+
+Restent acceptés : blocage temporaire d'un compte par une tierce personne qui connaît son identifiant
+(contrepartie du verrouillage) ; fichiers Excel importés par un administrateur décompressés sans
+plafond de taille décompressée (25 Mo compressés au plus, lecture en flux).
 
 ## 2. Liste de contrôle de déploiement
 

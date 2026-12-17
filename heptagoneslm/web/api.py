@@ -45,6 +45,7 @@ DIMENSIONS = {
 }
 MAX_CHART_SERIES = 8   # au-delà, les séries restent dans le tableau (règle de lisibilité)
 MAX_BAR_ITEMS = 15
+MAX_FILTER_VALUES = 500  # valeurs par filtre (server, product, user…) : requête SQL bornée
 NOT_SET = "(non renseigné)"
 
 
@@ -115,6 +116,8 @@ def parse_params(query: dict[str, list[str]], today: date | None = None,
         out: list[str] = []
         for v in query.get(key, []):
             out.extend(x for x in v.split("|") if x)
+        if len(out) > MAX_FILTER_VALUES:
+            raise ParamError(f"{key} : {MAX_FILTER_VALUES} valeurs au plus")
         return out
 
     try:

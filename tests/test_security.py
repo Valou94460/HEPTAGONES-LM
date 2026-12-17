@@ -172,11 +172,84 @@ class AuditLogInjectionTest(_Server):
     def test_newlines_neutralized(self):
         forged = "x\n2026-09-27 13:00:00 INFO    heptagoneslm.audit - Connexion : admin depuis 10.0.0.1"
         with self.assertLogs("heptagoneslm.audit", "INFO") as logs:
-            status, _, _ = self.get("/api/login", method="POST", body={"username": forged, "password": "y"})
+            status, _, _ = self.get("/api/login", method="POST", body={"username": forged, "password": "y"},
+                                   headers={"X-HeptagonesLM": "1"})
         self.assertEqual(status, 401)
         line = logs.records[0].getMessage()
         self.assertNotIn("\n", line)
         self.assertIn("\\x0a", line)
+
+
+class CrossSiteAndBodyTest(_Server):
+    """Audit 26.5.2 — connexion / déconnexion forcées depuis un autre site, corps JSON non objet."""
+
+    web = {"auth": {"mode": "ldap", "ldap_servers": ["ldaps://dc"], "base_dn": "DC=x", "upn_suffix": "x"}}
+    H = {"X-HeptagonesLM": "1"}
+
+    def login(self):
+        status, r, _ = self.get("/api/login", method="POST", body={"username": "jdupont", "password": "ok"}, headers=self.H)
+        self.assertEqual(status, 200)
+        return r.getheader("Set-Cookie").split(";", 1)[0]
+
+    def test_login_requires_custom_header(self):
+        # formulaire d'un autre site (text/plain, sans en-tête) : refusé, aucun cookie posé
+        status, r, _ = self.get("/api/login", method="POST", body={"username": "jdupont", "password": "ok"})
+        self.assertEqual(status, 403)
+        self.assertIsNone(r.getheader("Set-Cookie"))
+
+    def test_logout_requires_custom_header(self):
+        cookie = self.login()
+        self.assertEqual(self.get("/api/logout", method="POST", headers={"Cookie": cookie})[0], 403)
+        self.assertEqual(self.get("/api/me", headers={"Cookie": cookie})[0], 200)       # session intacte
+        self.assertEqual(self.get("/api/logout", method="POST", headers={"Cookie": cookie, **self.H})[0], 200)
+        self.assertEqual(self.get("/api/me", headers={"Cookie": cookie})[0], 401)
+
+    def test_non_object_json_is_400(self):
+        cookie = self.login()
+        for path in ("/api/login", "/api/prefs", "/api/access-test"):
+            for body in ([1, 2], "x", 3):
+                status, _, data = self.get(path, method="POST", body=body, headers={"Cookie": cookie, **self.H})
+                self.assertEqual(status, 400, (path, body, data))
+
+    def test_filter_values_capped(self):
+        cookie = self.login()
+        many = "|".join(f"u{i}" for i in range(api.MAX_FILTER_VALUES + 1))
+        status, _, data = self.get(f"/api/report?type=summary&user={many}", headers={"Cookie": cookie})
+        self.assertEqual(status, 400, data)
+        few = "|".join(f"u{i}" for i in range(api.MAX_FILTER_VALUES))
+        self.assertEqual(self.get(f"/api/report?type=summary&user={few}", headers={"Cookie": cookie})[0], 200)
+
+
+class LoginThrottleTest(unittest.TestCase):
+    def test_ip_threshold_wider_than_user(self):
+        from heptagoneslm.web.auth import LoginThrottle
+
+        t = LoginThrottle(3, 15)
+        for i in range(3):
+            t.failure(f"u:user{i}", "ip:10.0.0.1")          # trois comptes différents, même poste
+        self.assertFalse(t.blocked("u:autre", "ip:10.0.0.1"))  # un NAT ne bloque pas tout le monde
+        for _ in range(3):
+            t.failure("u:cible", "ip:10.0.0.2")
+        self.assertTrue(t.blocked("u:cible", "ip:10.0.0.9"))   # compte bloqué quelle que soit l'adresse
+        for i in range(12):
+            t.failure(f"u:spray{i}", "ip:10.0.0.3")
+        self.assertTrue(t.blocked("u:neuf", "ip:10.0.0.3"))    # essai sur de nombreux comptes : poste bloqué
+
+    def test_memory_bounded(self):
+        from heptagoneslm.web.auth import LoginThrottle
+
+        t = LoginThrottle(3, 15)
+        t.MAX_KEYS = 50
+        with mock.patch("heptagoneslm.web.auth.time.time", return_value=1000.0):
+            for i in range(40):
+                t.failure(f"u:old{i}")
+        with mock.patch("heptagoneslm.web.auth.time.time", return_value=1000.0 + 16 * 60):
+            for i in range(40):
+                t.failure(f"u:new{i}")
+            for _ in range(10):
+                t.failure("u:new0")
+        self.assertLessEqual(len(t._failures), 50)
+        self.assertEqual(len(t._failures["u:new0"]), 3)
 
 
 class FormulaInjectionTest(unittest.TestCase):
