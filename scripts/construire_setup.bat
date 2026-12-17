@@ -1,7 +1,7 @@
 @echo off
 rem Construit HeptagonesLM-Setup.exe sur ce PC, sans GitHub Actions.
 rem Double-cliquer ce fichier depuis le dossier du projet (clone du dépôt).
-rem Prérequis : Python 3.10 ou plus récent (https://www.python.org/downloads/, cocher « Add python.exe to PATH »).
+rem Prérequis : Python 3.11 ou plus récent (https://www.python.org/downloads/, cocher « Add python.exe to PATH »).
 rem Résultat : dist\HeptagonesLM-Setup.exe
 setlocal
 chcp 65001 > nul
@@ -21,8 +21,9 @@ if not exist .venv-build ( %PY% -m venv .venv-build || goto :erreur )
 call .venv-build\Scripts\activate.bat || goto :erreur
 
 echo [2/4] Dépendances
-python -m pip install --quiet --upgrade pip || goto :erreur
-pip install --quiet . pyinstaller || goto :erreur
+rem Versions figées, empreintes SHA-256 vérifiées (packaging\requirements-build.txt)
+pip install --quiet --require-hashes -r packaging\requirements-build.txt || goto :erreur
+pip install --quiet --no-deps --no-build-isolation . || goto :erreur
 
 echo [3/4] Tests (quelques minutes)
 python -m unittest discover -s tests -q

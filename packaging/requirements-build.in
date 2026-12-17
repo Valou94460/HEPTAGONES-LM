@@ -1,0 +1,4 @@
+# Outils de construction des exécutables Windows (CI et release), en plus des dépendances de pyproject.toml.
+# Versions figées avec empreintes SHA-256 dans requirements-build.txt : voir docs/SECURITE.md, « Chaîne de construction ».
+pyinstaller
+setuptools>=64

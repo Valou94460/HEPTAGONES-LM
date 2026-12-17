@@ -10,8 +10,9 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 py -3 -m venv .build-venv
-.\.build-venv\Scripts\python -m pip install --upgrade pip
-.\.build-venv\Scripts\pip install . pyinstaller
+# Versions figées, empreintes SHA-256 vérifiées (packaging/requirements-build.txt)
+.\.build-venv\Scripts\pip install --require-hashes -r packaging/requirements-build.txt
+.\.build-venv\Scripts\pip install --no-deps --no-build-isolation .
 
 .\.build-venv\Scripts\pyinstaller --noconfirm --clean --onefile --console `
     --name HeptagonesLM --icon packaging/heptagoneslm.ico `

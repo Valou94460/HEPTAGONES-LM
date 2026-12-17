@@ -267,12 +267,12 @@ pendant 30 minutes, l'assistant s'arrête aussi tout seul, sauf si une opératio
 
 ### Signature de l'exécutable
 
-`HeptagonesLM-Setup.exe` et `HeptagonesLM.exe` sont signés (Authenticode, horodatage RFC 3161) quand le
-certificat de signature de code de l'éditeur est configuré dans GitHub (secrets `SIGN_PFX_BASE64` : fichier
-`.pfx` encodé en base64, et `SIGN_PFX_PASSWORD`). Vérification sur le serveur :
-`Get-AuthenticodeSignature .\HeptagonesLM-Setup.exe` → `Valid`. Un certificat **EV** supprime immédiatement
-l'alerte SmartScreen ; un certificat **OV** après quelques centaines de téléchargements. Sans certificat, la
-CI valide la procédure avec un certificat de test (exécutables non distribués).
+`HeptagonesLM-Setup.exe` et `HeptagonesLM.exe` sont signés (Authenticode, horodatage RFC 3161) par le
+certificat auto-signé de l'éditeur **HEPTAGONES**, joint à chaque version (`HeptagonesLM.cer`). Pour que
+l'éditeur soit reconnu sur les serveurs (plus d'alerte « éditeur inconnu »), le service informatique diffuse
+ce certificat par GPO : procédure, vérification de l'empreinte et renouvellement dans
+[SIGNATURE.md](SIGNATURE.md). Vérification sur le serveur : `Get-AuthenticodeSignature .\HeptagonesLM-Setup.exe`
+→ `Valid` une fois le certificat approuvé.
 
 ## 7. Serveur sans accès Internet
 

@@ -14,6 +14,14 @@ numérotation `AA.N.C` : année, numéro de version dans l'année, correctif (ex
 - Assistant d'installation : saisie validée avant les tests de connexion ; mot de passe SQL protégé dans la
   chaîne de connexion ODBC (un « ; » est désormais accepté).
 
+### Chaîne de construction
+- Exécutables construits avec des bibliothèques figées et vérifiées par empreinte SHA-256
+  (`packaging/requirements-build.txt`) ; construction locale : Python 3.11 ou plus récent.
+- Actions GitHub épinglées par empreinte, mises à jour proposées par Dependabot ; audit hebdomadaire des
+  bibliothèques (`pip-audit`).
+- Signature par certificat auto-signé HEPTAGONES : certificat public `HeptagonesLM.cer` et son empreinte
+  joints aux versions, diffusion par GPO documentée (docs/SIGNATURE.md).
+
 ## [26.5.1] — 2026-12-09
 
 ### Interface

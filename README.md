@@ -117,13 +117,16 @@ alertes immédiates par e-mail ou ticket ITSM.
 Le Setup demande les droits administrateur à l'ouverture (il sert aussi à installer). Aucune de ces deux
 commandes n'installe quoi que ce soit.
 
-> Windows SmartScreen peut avertir au premier lancement (exécutable non encore signé) :
-> « Informations complémentaires » › « Exécuter quand même ». Pour vérifier le fichier :
-> `Get-FileHash HeptagonesLM-Setup.exe -Algorithm SHA256` doit correspondre à `SHA256SUMS`, publié avec la version.
+> Les exécutables sont signés par un certificat **HEPTAGONES auto-signé**, joint à chaque version
+> (`HeptagonesLM.cer`). Sur un poste où il n'est pas diffusé, Windows SmartScreen peut avertir au premier
+> lancement : « Informations complémentaires » › « Exécuter quand même ». En entreprise, le service informatique
+> peut diffuser le certificat par GPO pour que l'éditeur soit reconnu : voir [docs/SIGNATURE.md](docs/SIGNATURE.md).
+> Pour vérifier le fichier : `Get-FileHash HeptagonesLM-Setup.exe -Algorithm SHA256` doit correspondre à
+> `SHA256SUMS`, publié avec la version.
 
 ### Construire HeptagonesLM-Setup.exe sur son PC (sans GitHub Actions)
 
-Dans un clone du dépôt, double-cliquer **`scripts\construire_setup.bat`** (Python 3.10+ requis) :
+Dans un clone du dépôt, double-cliquer **`scripts\construire_setup.bat`** (Python 3.11+ requis) :
 tests, puis `dist\HeptagonesLM-Setup.exe`.
 
 ### Avec Python
@@ -442,6 +445,7 @@ Les écarts restants sont planifiés dans la [feuille de route](docs/ROADMAP.md)
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture, flux de collecte, schéma de base, ajout d'un gestionnaire (RLM…) |
 | [docs/AUTHENTIFICATION.md](docs/AUTHENTIFICATION.md) | Interface partagée : connexion AD (LDAPS), SSO via IIS, certificat HTTPS, service permanent |
 | [docs/SECURITE.md](docs/SECURITE.md) | Audit de sécurité, corrections, liste de contrôle de déploiement |
+| [docs/SIGNATURE.md](docs/SIGNATURE.md) | Signature des exécutables : vérifier, diffuser le certificat par GPO, créer ou renouveler le certificat |
 | [SECURITY.md](SECURITY.md) | Signaler une vulnérabilité (signalement privé), versions maintenues |
 | [docs/PLAN_DE_TEST.md](docs/PLAN_DE_TEST.md) | Plan de test complet : automatisé, recette, validation sur serveurs réels |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | **Feuille de route** : état réel face à OpenLM, lots 26.3 à 27.3 (ITSM, rôles, prévision, prise en main, langue, gestionnaires, agent poste, cloud) |

@@ -40,11 +40,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
@@ -60,8 +60,9 @@ jobs:
 
       - name: Tests
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]" pyinstaller
+          # Versions figées, empreintes SHA-256 vérifiées (packaging/requirements-build.txt)
+          pip install --require-hashes -r packaging/requirements-build.txt
+          pip install --no-deps --no-build-isolation -e .
           python -m pytest -q
 
       - name: Construction de HeptagonesLM.exe
@@ -108,14 +109,17 @@ jobs:
           mkdir -p paquet/HeptagonesLM/sql paquet/HeptagonesLM/scripts
           # Un seul exécutable livré : l'assistant (il contient HeptagonesLM.exe et l'installe sur le serveur)
           cp dist/HeptagonesLM-Setup.exe README.md LICENSE CHANGELOG.md paquet/HeptagonesLM/
+          # Certificat public de signature (auto-signé) : à diffuser par GPO sur les postes (docs/SIGNATURE.md)
+          if [ -f dist/HeptagonesLM.cer ]; then cp dist/HeptagonesLM.cer paquet/HeptagonesLM/; fi
           cp config/heptagoneslm.example.yaml paquet/HeptagonesLM/heptagoneslm.example.yaml
           cp sql/sqlserver/*.sql paquet/HeptagonesLM/sql/
           cp scripts/*.ps1 scripts/*.bat paquet/HeptagonesLM/scripts/
           mkdir -p livrables
           cp dist/HeptagonesLM-Setup.exe livrables/
+          if [ -f dist/HeptagonesLM.cer ]; then cp dist/HeptagonesLM.cer livrables/; fi
           (cd paquet && 7z a -tzip "../livrables/HeptagonesLM-${TAG}-windows.zip" HeptagonesLM > /dev/null)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: livrables
           path: livrables/
@@ -128,7 +132,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: livrables
           path: livrables
@@ -136,8 +140,14 @@ jobs:
       - name: Empreintes SHA-256
         run: |
           cd livrables
-          sha256sum HeptagonesLM-Setup.exe "HeptagonesLM-${TAG}-windows.zip" > SHA256SUMS
+          files=(HeptagonesLM-Setup.exe "HeptagonesLM-${TAG}-windows.zip")
+          if [ -f HeptagonesLM.cer ]; then files+=(HeptagonesLM.cer); fi
+          sha256sum "${files[@]}" > SHA256SUMS
           cat SHA256SUMS
+          if [ -f HeptagonesLM.cer ]; then
+            # Empreinte (SHA-1, format Windows) du certificat de signature, à comparer avant de l'approuver
+            openssl x509 -inform der -in HeptagonesLM.cer -noout -fingerprint -sha1 -subject -enddate | tee CERTIFICAT.txt
+          fi
 
       - name: Publication
         env:
@@ -146,6 +156,7 @@ jobs:
         run: |
           cd livrables
           files=(HeptagonesLM-Setup.exe "HeptagonesLM-${TAG}-windows.zip" SHA256SUMS)
+          if [ -f HeptagonesLM.cer ]; then files+=(HeptagonesLM.cer CERTIFICAT.txt); fi
           if gh release view "$TAG" > /dev/null 2>&1; then
             # Release déjà créée (depuis l'interface GitHub) : on y joint les fichiers construits
             gh release upload "$TAG" "${files[@]}" --clobber

@@ -39,7 +39,7 @@ chaque correction est couverte par un test qui rejoue l'attaque
 
 | Id | Constat | Recommandation |
 |---|---|---|
-| M7b | Dépendances Python en `>=` sans empreintes ; actions GitHub référencées par étiquette ; exécutable non signé | Fichier de verrouillage avec empreintes (`pip-compile --generate-hashes`), actions épinglées par SHA, signature de code Authenticode |
+| M7b | Exécutables signés par un certificat auto-signé (éditeur inconnu tant qu'il n'est pas diffusé par GPO) | Certificat d'une autorité (OV / EV) lors de la diffusion commerciale ; voir docs/SIGNATURE.md |
 | M8 | Tout utilisateur authentifié voit toutes les données nominatives ; e-mails vers toute adresse | Droits par service ; `allowed_recipient_domains` ; pseudonymisation optionnelle des exports ; validation DPO |
 | L6 | En mode `none`, « poste local » = tous les utilisateurs d'un serveur partagé (RDS) | Utiliser `ldap` sur les serveurs multi-utilisateurs |
 | L7 | Serveur HTTP de la bibliothèque standard | Pour une exposition large : IIS en frontal (mode `header`) |
@@ -67,6 +67,21 @@ refusée en 403), routes d'administration refusées aux non-administrateurs (403
 Restent acceptés : blocage temporaire d'un compte par une tierce personne qui connaît son identifiant
 (contrepartie du verrouillage) ; fichiers Excel importés par un administrateur décompressés sans
 plafond de taille décompressée (25 Mo compressés au plus, lecture en flux).
+
+### Chaîne de construction (17/12/2026)
+
+- **Bibliothèques figées** : les exécutables (CI, release, scripts de construction locaux) sont construits avec
+  `packaging/requirements-build.txt` : versions exactes et empreintes SHA-256 de chaque bibliothèque, dépendances
+  indirectes et PyInstaller compris, installées avec `pip install --require-hashes`. Un fichier modifié sur PyPI
+  arrête la construction. `pyproject.toml` garde des versions minimales (installation par `pip`) et les tests
+  de la CI tournent aussi avec les dernières versions publiées, pour détecter tôt une incompatibilité.
+- **Mise à jour** (après une alerte ou tous les trimestres) : régénérer le fichier avec la commande indiquée en
+  tête (`uv pip compile … --generate-hashes`), vérifier que la CI est verte, publier.
+- **Surveillance** : `pip-audit` sur ces versions chaque lundi (workflow « Audit des dépendances »).
+- **Actions GitHub** épinglées par empreinte de commit ; Dependabot propose leurs mises à jour chaque mois.
+  Outil gitleaks vérifié par son empreinte SHA-256.
+- **Signature** : certificat de l'éditeur dans les secrets GitHub, partie publique jointe aux versions
+  (docs/SIGNATURE.md) ; procédure rejouée à chaque CI avec un certificat de test.
 
 ## 2. Liste de contrôle de déploiement
 

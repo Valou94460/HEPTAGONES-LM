@@ -1,0 +1,12 @@
+# Mises à jour proposées chaque mois sous forme de pull request (à fusionner si la CI est verte).
+# Actions GitHub : référencées par empreinte de commit ; Dependabot met à jour l'empreinte et le commentaire de version.
+# Bibliothèques de construction (packaging/requirements-build.txt) : régénérées à la main, voir docs/SECURITE.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
