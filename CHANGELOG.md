@@ -5,6 +5,8 @@ numérotation `AA.N.C` : année, numéro de version dans l'année, correctif (ex
 
 ## [Non publié]
 
+## [26.5.2] — 2026-12-17
+
 ### Sécurité (audit du 17/12/2026, détail dans docs/SECURITE.md)
 - Connexion et déconnexion refusées depuis un autre site (en-tête de l'application exigé).
 - Corps de requête JSON non objet : réponse 400 au lieu d'une erreur interne.
@@ -21,6 +23,10 @@ numérotation `AA.N.C` : année, numéro de version dans l'année, correctif (ex
   bibliothèques (`pip-audit`).
 - Signature par certificat auto-signé HEPTAGONES : certificat public `HeptagonesLM.cer` et son empreinte
   joints aux versions, diffusion par GPO documentée (docs/SIGNATURE.md).
+
+### Documentation
+- Dossier d'exploitation 1.15 : signature des exécutables et diffusion du certificat (§ 5.2.2), blocage par poste,
+  chaîne de construction.
 
 ## [26.5.1] — 2026-12-09
 
